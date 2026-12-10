@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Викторина «Окружающий мир» · 4 класс</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d3b2a;--ink2:#4a6455;--card:#fff;--ac:#2e9d3a;--ok:#12a05c;--bad:#d62839;--warn:#f08a00}
+html{font-size:min(calc(100vw/120),calc(100vh/67.5));height:100%}
+body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI","Noto Sans","DejaVu Sans",Arial,sans-serif;color:var(--ink);font-size:1.7rem;line-height:1.25;
+ background:radial-gradient(circle at 10% 6%,#fff7c2 0,transparent 30%),radial-gradient(circle at 94% 92%,#c9f0d3 0,transparent 32%),linear-gradient(165deg,#d8f1ff 0,#eafbe6 55%,#fff6d8 100%);overflow:hidden}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:.35rem solid #1e5eff;outline-offset:.15rem;border-radius:.8rem}
+.app{height:100%;display:flex;flex-direction:column;padding:1rem 1.6rem 0}
+.top{display:flex;align-items:center;gap:1rem;flex:none;height:5.2rem}
+.brand{font-weight:900;font-size:1.6rem;white-space:nowrap;display:flex;align-items:center;gap:.6rem}
+.brand svg{width:3.4rem;height:3.4rem}
+.steps{display:flex;gap:.5rem;flex:1;justify-content:center;min-width:0}
+.step{min-width:4.2rem;height:4.2rem;border-radius:1.2rem;border:.2rem solid #fff;background:#ffffffb0;font-weight:900;font-size:1.8rem;display:grid;place-items:center;padding:0 .9rem;position:relative;box-shadow:0 .2rem 0 #00000014}
+.step.on{background:var(--c,#1d3b2a);color:#fff;border-color:var(--c,#1d3b2a);transform:translateY(-.15rem);box-shadow:0 .5rem 0 #0002}
+.step.done::after{content:"✓";position:absolute;right:-.5rem;top:-.7rem;background:var(--ok);color:#fff;font-size:1.2rem;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;border:.15rem solid #fff}
+.tools{display:flex;gap:.6rem;align-items:center}
+.tbtn{height:4.2rem;min-width:4.2rem;padding:0 1rem;border-radius:1.2rem;border:.2rem solid #fff;background:#ffffffc0;font-weight:800;font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;white-space:nowrap}
+.tbtn:hover{background:#fff}
+.prog{font-weight:800;font-size:1.3rem;white-space:nowrap}
+.pbar{height:.8rem;background:#ffffff90;border-radius:1rem;flex:none;overflow:hidden;margin:.3rem 0 1rem}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffc400,#2e9d3a);border-radius:1rem;transition:width .4s}
+.stage{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;display:none}
+body[data-screen="title"] #s-title,body[data-screen="final"] #s-final{display:flex}
+body[data-screen="task"] #s-task{display:grid}
+#s-task{grid-template-columns:minmax(0,1fr) 29rem;gap:1.6rem}
+.task-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.task{display:none;flex-direction:column;min-height:0;flex:1}
+.task.on{display:flex}
+.thead{display:flex;align-items:center;gap:1.2rem;margin-bottom:.7rem}
+.num{width:5.2rem;height:5.2rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;font-size:3.2rem;display:grid;place-items:center;box-shadow:0 .4rem 0 #0003;flex:none}
+.thead h2{margin:0;font-size:3rem;line-height:1.08}
+.thead .sub{font-size:1.65rem;font-weight:700;color:var(--ink2);margin-top:.15rem}
+.chip{display:inline-flex;align-items:center;gap:.5rem;background:#fff;border:.25rem dashed var(--ac);border-radius:5rem;padding:.4rem 1.2rem;font-weight:800;font-size:1.4rem;margin-left:auto;text-align:center;line-height:1.15;flex:none}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.9rem}
+.card{background:var(--card);border-radius:1.8rem;box-shadow:0 .4rem 0 #1d3b2a1f,0 1rem 2rem #1d3b2a12;padding:1.2rem 1.6rem;border:.2rem solid #fff}
+.ans{visibility:hidden;font-weight:900;color:#0b7a44}
+.revealed .ans{visibility:visible;animation:pop .45s both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* 1 анаграммы */
+.anagrid{display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:1rem;flex:1;min-height:0}
+.ana{display:flex;align-items:center;gap:1.6rem;padding:.6rem 1.6rem;container-type:inline-size}
+.ana .n{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:2rem;flex:none}
+.tiles,.slots{display:flex;gap:.45rem}
+.tile,.slot{width:4.8rem;height:5.2rem;border-radius:1rem;display:grid;place-items:center;font-size:3.2rem;font-weight:900}
+.tile{background:#ffe27a;border:.2rem solid #e0a800;box-shadow:0 .3rem 0 #e0a80077}
+.slot{border:.25rem dashed #98b5a3;background:#f3fbf5}
+.slot span{visibility:hidden}
+.revealed .slot{border-style:solid;border-color:var(--ok);background:#e5fbef}
+.revealed .slot span{visibility:visible;color:#0b7a44;animation:pop .45s both}
+.arrow{font-size:2.8rem;font-weight:900;color:var(--ink2)}
+.ana .hint{margin-left:auto;font-size:1.45rem;font-weight:700;color:#0b7a44;max-width:24rem;text-align:right}
+/* 2 чей домик */
+.mwrap{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:0 12rem;padding:0 1rem}
+.mcol{display:grid;grid-auto-rows:minmax(0,1fr);gap:.8rem;min-height:0}
+.mi{display:flex;align-items:center;gap:1.2rem;padding:.4rem 1.2rem;min-height:0;position:relative;z-index:2}
+.mi .pic{height:100%;max-height:8.6rem;aspect-ratio:1;flex:none}
+.mi b{font-size:2.3rem}
+.mi .k{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:2rem;flex:none}
+.mcol.r .mi{flex-direction:row-reverse;justify-content:flex-start}
+.mcol.r .mi b{margin-right:auto}
+.mi .dot{position:absolute;top:50%;width:1.6rem;height:1.6rem;margin-top:-.8rem;border-radius:50%;background:#fff;border:.35rem solid var(--ac)}
+.mcol.l .dot{right:-.8rem}.mcol.r .dot{left:-.8rem}
+.mi .ma{font-size:1.4rem;margin-left:auto}
+.mlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.mlines line{stroke:var(--ok);stroke-width:6;stroke-linecap:round;stroke-dasharray:12 0;opacity:0}
+.revealed .mlines line{opacity:1;transition:opacity .4s}
+/* 3 выбор */
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.2rem;flex:1;min-height:0}
+.q{display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.4rem;min-height:0}
+.q h3{margin:0;font-size:2.05rem;line-height:1.2}
+.q .tag{font-size:1.3rem;font-weight:900;color:var(--ac);text-transform:uppercase;letter-spacing:.05em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.opt{display:flex;gap:.7rem;align-items:center;padding:.45rem .7rem;border-radius:1.1rem;border:.2rem solid #e3ece6;font-size:1.75rem;background:#fafdfb}
+.opt b{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;border:.2rem solid var(--ink);display:grid;place-items:center;font-size:1.6rem;font-weight:900;background:#fff}
+.revealed .opt.ok{background:#dff8ea;border-color:var(--ok);font-weight:800}
+.revealed .opt.ok b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.revealed .opt:not(.ok){opacity:.5}
+.q .ans{font-size:1.45rem;margin-top:auto;line-height:1.25}
+/* 4 ребусы */
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1rem 1.2rem;flex:1;min-height:0}
+.rcard{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;padding:.6rem 1rem;position:relative;min-height:0}
+.rcard .n{position:absolute;left:.8rem;top:.6rem;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:1.8rem}
+.rebus{display:flex;align-items:center;justify-content:center;gap:.5rem;flex:1;min-height:0;width:100%}
+.rp{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.rp .row{display:flex;align-items:flex-end}
+.rp .pic{width:12.5rem;height:12.5rem}
+.rcard.many .rebus{gap:.35rem}
+.rcard.many .cm{font-size:3.4rem;letter-spacing:-.25rem}
+.rcard.many .plus{margin:0 .1rem}
+.rcard.many .letters{font-size:3.8rem}
+.rcard.many .plus{font-size:2.6rem}
+.rcard.many .rp .pic{width:6.6rem;height:6.6rem}
+.revealed .rp .pic{width:8rem;height:8rem}
+.revealed .rcard.many .rp .pic{width:5.6rem;height:5.6rem}
+.revealed .rp .num3{font-size:6.4rem}
+.rcard.many .rp .row{gap:0}
+.rp .cm{font-family:Georgia,"DejaVu Serif",serif;font-weight:900;font-size:4.6rem;line-height:.6;letter-spacing:-.1rem;align-self:flex-start;margin-top:.4rem}
+.rp .num3{font-size:8.4rem;font-weight:900;line-height:1;color:#7c4dff;width:7rem;text-align:center}
+.rp .letters{font-size:5.4rem;font-weight:900;letter-spacing:.2rem;color:#c2185b}
+.rp .sub{font-size:2.3rem;font-weight:900;background:#fff3c4;border:.2rem solid #e0b400;border-radius:.8rem;padding:0 .6rem;margin-top:.2rem;white-space:nowrap}
+.rp .x{font-size:2.6rem;font-weight:900;color:#b00020;text-decoration:line-through;text-decoration-thickness:.35rem;margin-bottom:.1rem}
+.plus{font-size:3.4rem;font-weight:900;color:var(--ink2);margin:0 .3rem}
+.clues i{white-space:nowrap}
+.rcard .ans{font-size:1.35rem;text-align:center;line-height:1.25}
+.rcard .ans big{font-size:2.4rem;display:block;letter-spacing:.15rem}
+.rrules{font-size:1.35rem;font-weight:700;color:var(--ink2);text-align:center;flex:none}
+/* 5 кроссворд */
+.cwrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.2rem;flex:1;min-height:0}
+.cwbox{display:flex;align-items:center;justify-content:center;padding:1rem;min-height:0}
+.cwbox svg{width:100%;height:100%;display:block}
+.cw-cell{fill:#fff;stroke:#1d3b2a;stroke-width:2}
+.cw-n{font-size:13px;font-weight:900;fill:#1d3b2a}
+.cw-l{font-size:26px;font-weight:900;fill:#0b7a44;text-anchor:middle;opacity:0}
+.revealed .cw-l{opacity:1;transition:opacity .4s}
+.clues{display:flex;flex-direction:column;gap:.8rem;min-height:0;padding:1.1rem 1.4rem;overflow:auto}
+.clues h3{margin:0;font-size:1.8rem;color:var(--ac)}
+.clues ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.clues li{display:flex;gap:.7rem;font-size:1.6rem;line-height:1.25}
+.clues li b{flex:none;width:2.6rem;height:2.6rem;border-radius:.6rem;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:1.4rem}
+.clues li .w{display:block;font-weight:900;color:#0b7a44;visibility:hidden;letter-spacing:.1rem}
+.revealed .clues li .w{visibility:visible}
+/* 6 четвёртый лишний */
+.oddlist{display:grid;grid-auto-rows:minmax(0,1fr);gap:1rem;flex:1;min-height:0}
+.oddrow{display:flex;align-items:center;gap:1rem;padding:.6rem 1.4rem;flex-wrap:wrap;align-content:center}
+.oddrow .n{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:2rem;flex:none}
+.ow{font-size:2.3rem;font-weight:800;padding:.5rem 1.3rem;border-radius:3rem;background:#effaf9;border:.22rem solid #9cd6d1}
+.revealed .ow.odd{background:#ffe3e6;border-color:var(--bad);text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:.25rem}
+.oddrow .ans{flex-basis:100%;font-size:1.45rem;padding-left:4.6rem;line-height:1.2}
+/* 7 береги природу */
+.ecogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1rem;flex:1;min-height:0}
+.eco{display:flex;flex-direction:column;padding:.6rem .8rem .7rem;gap:.4rem;position:relative;min-height:0}
+.eco .pic{flex:1;min-height:0;width:100%;border-radius:1rem}
+.eco p{margin:0;font-size:1.65rem;font-weight:800;line-height:1.15;text-align:center}
+.eco .n{position:absolute;left:.6rem;top:.5rem;width:3rem;height:3rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:1.7rem;z-index:2}
+.eco .mark{position:absolute;right:.6rem;top:.5rem;width:4.4rem;height:4.4rem;border-radius:1rem;border:.3rem dashed #7aa386;background:#fff;display:grid;place-items:center;font-size:3.4rem;font-weight:900;z-index:2}
+.eco .mark span{visibility:hidden}
+.revealed .eco.good .mark{border:.3rem solid var(--ok);background:#dff8ea;color:#0b7a44}
+.revealed .eco.bad .mark{border:.3rem solid var(--bad);background:#ffe3e6;color:var(--bad)}
+.revealed .eco .mark span{visibility:visible}
+.eco .ans{font-size:1.3rem;text-align:center;line-height:1.2;position:absolute;left:.8rem;right:.8rem;bottom:4.6rem;background:#ffffffe8;border-radius:.8rem;padding:.3rem .5rem}
+.revealed .eco.bad .ans{color:#a31026}
+/* 8 блиц */
+.blitz{display:grid;grid-auto-rows:minmax(0,1fr);gap:.8rem;flex:1;min-height:0}
+.bl{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;align-items:center;gap:0 1.2rem;padding:.4rem 1.4rem}
+.bl .n{width:3.4rem;height:3.4rem;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;display:grid;place-items:center;font-size:1.9rem}
+.bl p{margin:0;font-size:2.05rem;font-weight:800;line-height:1.15}
+.bl .yn{display:flex;gap:.6rem}
+.bl .yn span{min-width:9.5rem;text-align:center;padding:.45rem .8rem;border-radius:3rem;border:.22rem solid #d9cfa8;font-weight:900;font-size:1.6rem;background:#fffbea}
+.revealed .bl .yn span.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.revealed .bl .yn span:not(.ok){opacity:.4}
+.bl .ans{grid-column:2/4;font-size:1.4rem;line-height:1.2}
+/* боковая панель */
+.side{display:flex;flex-direction:column;gap:1rem;min-height:0}
+.timer{background:#fff;border-radius:2rem;padding:1.1rem 1.2rem 1.2rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;box-shadow:0 .4rem 0 #1d3b2a1f;border:.3rem solid var(--ac);position:relative}
+.tlabel{font-weight:900;font-size:1.4rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.ringwrap{position:relative;width:16.5rem;height:16.5rem}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e6efe9;stroke-width:16}
+.ring-fg{fill:none;stroke:var(--ac);stroke-width:16;stroke-linecap:round;transition:stroke-dashoffset .12s linear,stroke .3s}
+.timer[data-state="warn"] .ring-fg{stroke:var(--warn)}
+.timer[data-state="done"] .ring-fg{stroke:var(--bad)}
+.digits{position:absolute;inset:0;display:grid;place-items:center}
+#tTime{font-size:4.6rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.timer[data-state="warn"] #tTime{color:var(--warn)}
+.timer[data-state="warn"][data-run="1"] #tTime{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.timer[data-state="done"] #tTime{color:var(--bad)}
+.tstatus{font-weight:800;font-size:1.45rem;min-height:2.2rem;text-align:center}
+.banner{display:none;background:var(--bad);color:#fff;font-weight:900;font-size:2rem;text-align:center;border-radius:1.2rem;padding:.6rem .8rem;line-height:1.15;width:100%}
+.timer[data-status="finished"] .banner{display:block;animation:pop .4s both}
+.timer[data-status="finished"] .tstatus{display:none}
+.tbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:100%}
+.big{height:5rem;border-radius:1.4rem;border:none;background:var(--ac);color:#fff;font-weight:900;font-size:1.9rem;box-shadow:0 .35rem 0 #0003;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:0 1rem}
+.big:active{transform:translateY(.2rem);box-shadow:0 .15rem 0 #0003}
+.big.start{grid-column:1/-1;height:5.4rem;font-size:2.2rem}
+.big.start.pause{background:#46557f}
+.big.sec{background:#fff;color:var(--ink);border:.2rem solid #cfe0d4;box-shadow:0 .3rem 0 #0001;font-size:1.5rem;height:4.4rem;padding:0 .5rem}
+.reveal{display:flex;flex-direction:column;gap:.6rem;padding:1rem 1.1rem}
+.reveal .big{width:100%}
+.reveal.pulse .big{animation:pul 1.2s infinite}
+@keyframes pul{50%{box-shadow:0 0 0 .7rem #12a05c55}}
+.pts{font-size:1.35rem;font-weight:700;color:var(--ink2);text-align:center;line-height:1.25}
+.shortcuts{font-size:1.15rem;color:var(--ink2);text-align:center;margin-top:auto;padding-bottom:.4rem}
+/* титул */
+#s-title{align-items:center;gap:2.4rem;padding:0 2rem}
+.hero{flex:1.15;display:flex;flex-direction:column;gap:1.2rem}
+.kicker{font-weight:900;font-size:1.7rem;color:#2e9d3a;text-transform:uppercase;letter-spacing:.06em}
+.hero h1{margin:0;font-size:6.2rem;line-height:1.02}
+.hero h1 em{font-style:normal;color:#2e9d3a}
+.hero p{margin:0;font-size:2.1rem;font-weight:700;color:var(--ink2)}
+.cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.6rem}
+.cta .big{height:6.8rem;font-size:2.5rem;padding:0 2.2rem;--ac:#2e9d3a;background:#2e9d3a}
+.cta .tbtn{height:6.8rem;font-size:1.8rem}
+.heroart{flex:.75;max-width:36rem;position:relative}
+.heroart .pic{width:100%;height:auto;display:block}
+.heroart .leaf1{position:absolute;width:30%;left:-6%;top:-4%;transform:rotate(-20deg)}
+.heroart .leaf2{position:absolute;width:24%;right:-4%;bottom:6%;transform:rotate(30deg)}
+.plan{flex:.9;display:flex;flex-direction:column;gap:.55rem}
+.pl{display:flex;align-items:center;gap:.9rem;background:#fff;border-radius:1.2rem;padding:.4rem .9rem;font-weight:800;font-size:1.6rem;box-shadow:0 .25rem 0 #1d3b2a14}
+.pl i{font-style:normal;width:3rem;height:3rem;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}
+.pl small{display:block;font-size:1.2rem;color:var(--ink2);font-weight:700}
+.pl.total{justify-content:center;background:#1d3b2a;color:#fff}
+/* итоги */
+#s-final{gap:1.6rem}
+.fmain{flex:1;display:flex;flex-direction:column;gap:1rem;min-width:0}
+.fmain h2{margin:0;font-size:3.4rem}
+.twrap{overflow:auto;background:#fff;border-radius:1.6rem;padding:.6rem 1rem;box-shadow:0 .4rem 0 #1d3b2a1f}
+table.sc{border-collapse:collapse;width:100%;font-size:1.6rem}
+.sc th,.sc td{border-bottom:.15rem solid #e3ece6;padding:.35rem .6rem;text-align:center}
+.sc td:first-child,.sc th:first-child{text-align:left}
+.sc input.pt{width:6rem;height:3.4rem;font-size:1.8rem;text-align:center;border:.2rem solid #cfe0d4;border-radius:.8rem}
+.sc input.tn{width:14rem;font-weight:900;font-size:1.6rem;text-align:center;border:.2rem dashed #cfe0d4;border-radius:.8rem;padding:.3rem}
+.sc tfoot td{font-weight:900;font-size:1.9rem}
+.mx{color:var(--ink2);font-weight:800}
+.fside{width:34rem;display:flex;flex-direction:column;gap:1rem}
+.scale h3{margin:0 0 .5rem}
+.scale table{width:100%;border-collapse:collapse;font-size:1.6rem}
+.scale td{padding:.3rem .6rem;border-bottom:.15rem solid #e3ece6}
+.scale td:first-child{font-weight:900;font-size:2.2rem;width:4rem;text-align:center}
+.scale p{font-size:1.3rem;color:var(--ink2);margin:.6rem 0 0}
+.fbtns{display:flex;flex-direction:column;gap:.6rem}
+.fbtns .big{width:100%}
+.trophy{font-size:2rem}
+/* нижняя навигация */
+.navbar{flex:none;display:flex;align-items:center;gap:1rem;height:6.2rem;padding:.6rem 0}
+.nav{height:4.8rem;padding:0 2rem;border-radius:1.4rem;border:.2rem solid #fff;background:#ffffffd0;font-weight:900;font-size:1.8rem}
+.nav.next{background:#1d3b2a;color:#fff;border-color:#1d3b2a;margin-left:auto}
+.navinfo{font-weight:800;font-size:1.5rem;color:var(--ink2);flex:1;text-align:center}
+/* диалог */
+dialog{border:none;border-radius:2rem;padding:0;max-width:min(96vw,110rem);width:100%;max-height:92vh;box-shadow:0 2rem 6rem #0005}
+dialog::backdrop{background:#0b1f1499}
+.dlg{padding:2rem 2.6rem;font-size:1.6rem;line-height:1.4;overflow:auto;max-height:92vh}
+.dlg h2{margin:0 0 .6rem;font-size:2.8rem}.dlg h3{margin:1.2rem 0 .3rem;font-size:2rem;color:#2e9d3a}
+.dlg .x{float:right}
+.dlg ul,.dlg ol{margin:.2rem 0;padding-left:2.2rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* портрет / узкие экраны: прокрутка, панель сверху */
+@media (max-aspect-ratio:1/1),(max-width:700px){
+ html{font-size:min(calc(100vw/72),16px)}
+ body{overflow:auto;height:auto}
+ .app{height:auto;min-height:100%}
+ .top{height:auto;flex-wrap:wrap;padding:.4rem 0}
+ .steps{order:3;flex-basis:100%;flex-wrap:wrap}
+ .brand span{display:none}
+ .tbtn .lbl{display:none}
+ .stage{flex:none}
+ .screen{position:static}
+ #s-task{grid-template-columns:1fr}
+ .side{order:-1;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+ .shortcuts{display:none}
+ .ringwrap{width:12rem;height:12rem}#tTime{font-size:3.4rem}
+ .anagrid,.qgrid,.rgrid,.oddlist,.blitz,.ecogrid,.mcol{grid-auto-rows:auto}
+ .qgrid,.rgrid{grid-template-columns:1fr}
+ .ecogrid{grid-template-columns:1fr 1fr}
+ .eco .pic{height:16rem;flex:none}
+ .ana{flex-wrap:wrap}.ana .hint{flex-basis:100%;text-align:left;margin-left:0}
+ .cwrap{grid-template-columns:1fr}.cwbox svg{height:auto}
+ .mwrap{gap:0 4rem;padding:0}
+ .mi{flex-direction:column;text-align:center;padding:.5rem}.mcol.r .mi{flex-direction:column}.mcol.r .mi b{margin:0}
+ .mi .pic{height:7rem}
+ .bl{grid-template-columns:3.4rem 1fr}.bl .yn{grid-column:2}
+ #s-title,#s-final{flex-direction:column;padding:1rem 0}
+ .hero h1{font-size:4.6rem}.heroart{max-width:22rem}
+ .fside{width:100%}
+}
+@media (max-width:420px){
+ .side{grid-template-columns:1fr}
+ .ecogrid{grid-template-columns:1fr}
+ .tile,.slot{width:3.4rem;height:3.8rem;font-size:2.2rem}
+ .opts{grid-template-columns:1fr}
+ .rp .pic{width:6.5rem;height:6.5rem}.rcard.many .rp .pic{width:5rem;height:5rem}
+ .bl .yn span{min-width:7rem}
+}
+
+body:has(.task.on.revealed) .shortcuts{display:none}
+</style></head><body data-screen="title">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="p-belka" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M58 82 C92 84 96 46 80 30 C70 20 56 26 62 38 C68 50 84 52 76 66 C72 74 62 74 58 82Z" fill="#e07b24"/>
+<ellipse cx="42" cy="66" rx="17" ry="19" fill="#ef8f35"/>
+<circle cx="36" cy="40" r="12" fill="#ef8f35"/>
+<path d="M28 31 L27 18 L35 28 M40 29 L44 17 L46 30" fill="#ef8f35"/>
+<ellipse cx="40" cy="70" rx="8" ry="11" fill="#ffe0bd"/>
+<path d="M30 84 h10 M46 84 h10" stroke-width="4"/>
+<ellipse cx="34" cy="56" rx="4" ry="3" fill="#8d5a2b"/></g>
+<circle cx="32" cy="38" r="2" fill="#2b2b2b"/><circle cx="25" cy="43" r="1.8" fill="#2b2b2b"/></symbol><symbol id="p-bobr" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<ellipse cx="66" cy="76" rx="22" ry="9" fill="#5d4a3a" transform="rotate(-12 66 76)"/>
+<path d="M60 74 l20 -6 M58 79 l24 -4" stroke="#8f7a66" stroke-width="1.4"/>
+<ellipse cx="44" cy="62" rx="24" ry="20" fill="#9a6b3f"/>
+<circle cx="26" cy="46" r="13" fill="#9a6b3f"/>
+<circle cx="22" cy="34" r="3.5" fill="#9a6b3f"/>
+<rect x="13" y="53" width="7" height="7" rx="1" fill="#fff"/>
+<path d="M30 80 h10 M48 81 h10" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="21" cy="44" r="2" fill="#2b2b2b"/><circle cx="14" cy="48" r="2" fill="#2b2b2b"/></symbol><symbol id="p-medved" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<ellipse cx="54" cy="64" rx="32" ry="20" fill="#8b5a33"/>
+<rect x="28" y="72" width="11" height="16" rx="4" fill="#8b5a33"/><rect x="66" y="72" width="11" height="16" rx="4" fill="#8b5a33"/>
+<circle cx="24" cy="50" r="15" fill="#8b5a33"/>
+<circle cx="18" cy="37" r="5" fill="#8b5a33"/><circle cx="31" cy="37" r="5" fill="#8b5a33"/>
+<ellipse cx="13" cy="55" rx="7" ry="5.5" fill="#c99a6b"/></g>
+<circle cx="9" cy="53" r="2.2" fill="#2b2b2b"/><circle cx="22" cy="48" r="2" fill="#2b2b2b"/></symbol><symbol id="p-lisa" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<path d="M62 66 C82 70 94 58 96 44 C88 54 76 54 66 56Z" fill="#f07f1e"/>
+<path d="M94 46 C92 50 90 52 86 53 C90 49 92 47 94 46Z" fill="#fff"/>
+<ellipse cx="50" cy="62" rx="20" ry="13" fill="#f07f1e"/>
+<path d="M36 70 v16 M46 72 v14 M56 72 v14 M64 69 v17" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M34 54 L10 58 L22 40 L26 28 L32 38 L38 30 L38 46Z" fill="#f07f1e"/>
+<path d="M10 58 L22 52 L30 56 Z" fill="#fff"/></g>
+<circle cx="10" cy="58" r="2.4" fill="#2b2b2b"/><circle cx="26" cy="46" r="2" fill="#2b2b2b"/></symbol><symbol id="p-lastochka" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<path d="M48 54 L96 30 L74 54 L98 62 L60 64Z" fill="#26345e"/>
+<path d="M30 52 C40 40 60 44 66 58 C58 68 40 68 30 60Z" fill="#26345e"/>
+<path d="M34 60 C44 66 56 66 62 60 C56 70 40 72 34 60Z" fill="#fff"/>
+<circle cx="28" cy="52" r="10" fill="#26345e"/>
+<path d="M22 56 C24 62 30 62 34 58" fill="#d9472b" stroke-width="1.6"/>
+<path d="M18 50 L8 52 L18 54Z" fill="#2b2b2b"/>
+<path d="M50 50 L36 22 L60 44Z" fill="#33467a"/></g>
+<circle cx="25" cy="49" r="1.8" fill="#fff"/></symbol><symbol id="p-duplo" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<path d="M34 100 L38 8 L62 8 L66 100Z" fill="#9a6a3c"/>
+<path d="M38 30 L14 18 M62 40 L88 28" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="50" cy="52" rx="9" ry="12" fill="#3b2412"/>
+<path d="M44 24 q6 4 10 0 M46 76 q6 4 10 0 M42 88 q4 3 8 0" fill="none" stroke-width="1.6"/></g></symbol><symbol id="p-hatka" viewBox="0 0 100 100"><rect x="0" y="66" width="100" height="34" fill="#9fd3f7"/>
+<g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round">
+<path d="M8 74 Q50 6 92 74Z" fill="#a37446"/>
+<path d="M20 60 L44 26 M30 66 L60 22 M50 70 L70 34 M64 70 L80 44 M14 66 L80 52 M24 48 L72 38 M18 70 L86 64" stroke="#5e3d1d" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M0 74 Q12 70 25 74 T50 74 T75 74 T100 74" fill="none" stroke="#1e6fae"/></g>
+<path d="M6 86 Q18 82 30 86 M56 90 Q70 86 84 90" stroke="#1e6fae" stroke-width="2" fill="none"/></symbol><symbol id="p-berloga" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round">
+<path d="M0 100 V70 Q14 38 40 40 Q58 22 80 38 Q100 46 100 64 V100Z" fill="#eef6ff"/>
+<path d="M26 100 V82 Q26 62 48 62 Q70 62 70 82 V100Z" fill="#3a2a1a"/>
+<path d="M18 46 l6 -12 M58 30 l-4 -12 M64 30 l8 -10 M84 42 l8 -8" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/>
+<path d="M0 100 H100" /></g>
+<path d="M10 66 q8 -4 16 0 M74 52 q8 -4 16 0" stroke="#9cbbe0" stroke-width="2" fill="none"/></symbol><symbol id="p-nora" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round">
+<path d="M0 46 Q50 34 100 46 V100 H0Z" fill="#c08a52"/>
+<path d="M0 46 Q50 34 100 46" fill="none" stroke="#5a9e3a" stroke-width="6"/>
+<ellipse cx="50" cy="66" rx="22" ry="15" fill="#3a2614"/>
+<path d="M10 84 q6 -3 12 0 M70 88 q6 -3 12 0 M80 60 q5 -3 10 0" fill="none" stroke="#7a5228" stroke-width="2"/></g>
+<path d="M14 42 l2 -8 M20 41 l0 -9 M80 41 l2 -8 M86 42 l-1 -9" stroke="#3f8a2a" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="p-gnezdo" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 74 C30 70 70 70 100 64" fill="none" stroke="#7a4b23" stroke-width="7"/>
+<path d="M80 66 C86 56 92 52 98 50" fill="none" stroke="#7a4b23" stroke-width="4"/>
+<ellipse cx="38" cy="50" rx="9" ry="7" fill="#f6f1e6"/><ellipse cx="54" cy="49" rx="9" ry="7" fill="#e9f3ff"/>
+<path d="M14 50 C16 76 76 76 80 50 C66 56 28 56 14 50Z" fill="#b08353"/>
+<path d="M18 58 Q48 70 76 58 M24 66 Q48 74 70 66 M20 52 L30 62 M70 52 L60 64" fill="none" stroke="#6e4b26" stroke-width="2"/></g></symbol><symbol id="p-roza" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 50 C48 66 52 80 50 96" fill="none" stroke="#2e7d32" stroke-width="4"/>
+<path d="M50 72 C38 62 26 66 24 74 C34 78 44 78 50 72Z M51 82 C62 72 74 74 78 80 C68 86 58 86 51 82Z" fill="#4caf50"/>
+<path d="M28 30 C28 10 72 10 72 30 C72 50 60 56 50 56 C40 56 28 50 28 30Z" fill="#e53950"/>
+<path d="M40 22 C46 14 58 16 60 26 C60 34 52 38 46 34 C42 30 46 24 52 26" fill="none" stroke="#7a0f22"/>
+<path d="M30 34 C38 46 62 46 70 34" fill="none" stroke="#7a0f22"/></g></symbol><symbol id="p-koza" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M36 60 C36 48 50 44 66 46 C82 48 86 56 84 66 C82 74 70 74 56 74 C44 74 36 70 36 60Z" fill="#f2f0ea"/>
+<path d="M42 72 V92 M52 74 V92 M68 74 V92 M78 72 V92" stroke-width="4"/>
+<path d="M84 54 l8 -8" stroke-width="3"/>
+<path d="M30 30 C38 28 44 34 44 44 C44 54 38 60 30 62 C22 62 16 58 14 50 C14 42 22 32 30 30Z" fill="#f2f0ea"/>
+<path d="M30 30 C28 18 36 10 46 10 M36 32 C38 22 46 18 54 20" fill="none" stroke="#8a6a3a" stroke-width="4"/>
+<path d="M22 34 L10 30 L18 40Z" fill="#f2f0ea"/>
+<path d="M18 60 L20 72 L26 62" fill="#d9d4c4"/></g>
+<circle cx="28" cy="42" r="2.2" fill="#2b2b2b"/></symbol><symbol id="p-pero" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 90 C30 60 50 30 82 8 C86 30 72 58 40 76 Z" fill="#7fc8f8"/>
+<path d="M18 96 L72 22" fill="none" stroke-width="3"/>
+<path d="M36 70 l-8 -10 M44 60 l-8 -12 M52 50 l-6 -12 M60 40 l-4 -12 M46 66 l12 -2 M56 54 l12 -2 M64 42 l10 -2" fill="none" stroke="#2a7bb0" stroke-width="1.8"/></g></symbol><symbol id="p-zamok" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.6" stroke-linejoin="round">
+<path d="M32 46 V30 C32 8 68 8 68 30 V46" fill="none" stroke="#7d8790" stroke-width="9"/>
+<path d="M32 46 V30 C32 8 68 8 68 30 V46" fill="none" stroke="#2b2b2b" stroke-width="1.5" transform="translate(0 0)"/>
+<rect x="20" y="44" width="60" height="46" rx="8" fill="#f2b632"/>
+<circle cx="50" cy="62" r="6" fill="#2b2b2b"/><path d="M47 64 L45 78 H55 L53 64Z" fill="#2b2b2b"/></g></symbol><symbol id="p-vedro" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.6" stroke-linejoin="round">
+<path d="M24 34 C24 0 76 0 76 34" fill="none" stroke-width="3"/>
+<path d="M20 34 H80 L72 92 H28Z" fill="#7db9e8"/>
+<ellipse cx="50" cy="34" rx="30" ry="7" fill="#b9dcf7"/>
+<path d="M26 56 H74" stroke="#2f6e9e" stroke-width="2"/></g></symbol><symbol id="p-chaynik" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M76 48 C92 46 94 70 76 74" fill="none" stroke-width="5"/>
+<path d="M26 56 L8 36 L12 32 L32 48" fill="#e94b3c"/>
+<path d="M22 50 C22 34 34 28 50 28 C66 28 78 34 78 50 L80 86 H20Z" fill="#e94b3c"/>
+<path d="M36 28 C36 18 64 18 64 28Z" fill="#c9372a"/>
+<circle cx="50" cy="16" r="4" fill="#c9372a"/>
+<path d="M28 60 C40 66 60 66 72 60" fill="none" stroke="#fff" stroke-width="3"/></g></symbol><symbol id="p-pchela" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="38" cy="30" rx="14" ry="20" fill="#e6f4ff" transform="rotate(-25 38 30)"/>
+<ellipse cx="60" cy="28" rx="14" ry="20" fill="#e6f4ff" transform="rotate(25 60 28)"/>
+<ellipse cx="52" cy="60" rx="30" ry="20" fill="#ffc928"/>
+<path d="M44 42 C40 52 40 68 44 78 M58 41 C54 52 54 68 58 79 M70 46 C68 54 68 66 70 74" fill="none" stroke="#2b2b2b" stroke-width="7"/>
+<path d="M82 60 L94 62 L82 64" fill="#2b2b2b"/>
+<circle cx="22" cy="58" r="12" fill="#2b2b2b"/>
+<path d="M18 48 C14 38 10 36 6 36 M24 47 C24 38 28 32 32 30" fill="none" stroke-width="2.2"/></g></symbol><symbol id="p-vetka" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M6 80 C30 70 60 52 94 24" fill="none" stroke="#7a4b23" stroke-width="5"/>
+<path d="M40 64 C44 54 46 44 44 34 M66 46 C72 40 80 38 88 40" fill="none" stroke="#7a4b23" stroke-width="3.5"/>
+<path d="M44 34 C34 30 30 20 34 12 C44 16 48 26 44 34Z M88 40 C90 30 98 26 100 30 C100 38 94 42 88 40Z M26 72 C18 62 20 52 26 46 C32 54 32 64 26 72Z M60 50 C58 38 64 30 72 28 C72 40 68 48 60 50Z M76 34 C70 24 72 16 80 12 C84 22 82 30 76 34Z" fill="#5cb85c"/></g></symbol><symbol id="p-plant" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff1ff"/><path d="M0 84 Q50 78 100 84 V100 H0Z" fill="#a5d66f" stroke="#2b2b2b" stroke-width="1.5"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><rect x="79.9" y="70.4" width="4.2" height="15.6" fill="#8d5a2b"/><circle cx="82" cy="63.2" r="10.2" fill="#4caf50"/><circle cx="75.4" cy="69.2" r="6.0" fill="#4caf50"/><circle cx="88.6" cy="69.2" r="6.0" fill="#4caf50"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><path d="M44 86 V64" stroke-width="3"/><path d="M44 66 C36 60 34 52 40 48 C46 54 46 60 44 66Z M44 70 C52 64 56 56 52 52 C46 56 44 62 44 70Z" fill="#6cc04a"/><path d="M30 90 Q44 84 58 90" fill="#7a4b23"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.0 76.0 L17.0 90 M26.0 76.0 L27.0 90" stroke-width="3.2"/><path d="M15.0 60.0 l10 6 M29.0 60.0 l12 2" stroke-width="3"/><path d="M14.0 78.0 L16.0 57.0 Q22 54.0 28.0 57.0 L30.0 78.0 Z" fill="#ff8a3d"/><circle cx="22" cy="48.0" r="7.5" fill="#f6c9a0"/><path d="M14.5 47.0 Q22 35.0 29.5 47.0 Q22 43.0 14.5 47.0 Z" fill="#5b3a1e"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M62.0 76.0 L61.0 90 M70.0 76.0 L71.0 90" stroke-width="3.2"/><path d="M59.0 60.0 l10 6 M73.0 60.0 l12 2" stroke-width="3"/><path d="M58.0 78.0 L60.0 57.0 Q66 54.0 72.0 57.0 L74.0 78.0 Z" fill="#3d8bff"/><circle cx="66" cy="48.0" r="7.5" fill="#f6c9a0"/><path d="M58.5 47.0 Q66 35.0 73.5 47.0 Q66 43.0 58.5 47.0 Z" fill="#2b1d10"/></g><g stroke="#2b2b2b" stroke-width="2.2"><path d="M78 56 L74 86" stroke-width="3" stroke="#7a5a3a"/><path d="M70 84 h8 l-2 8 h-6z" fill="#9aa5ad"/></g></symbol><symbol id="p-branch" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff1ff"/><path d="M0 84 Q50 78 100 84 V100 H0Z" fill="#a5d66f" stroke="#2b2b2b" stroke-width="1.5"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><rect x="56" y="34" width="10" height="52" fill="#8d5a2b"/><circle cx="61" cy="24" r="20" fill="#4caf50"/><circle cx="76" cy="34" r="12" fill="#4caf50"/><path d="M56 50 L34 40" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/><path d="M34 40 C28 32 30 26 36 26 C40 30 40 36 34 40Z" fill="#4caf50"/><path d="M50 42 l4 -6 M48 54 l6 4 M44 40 l-2 -7" stroke="#d62839" stroke-width="2.6" stroke-linecap="round"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.0 76.0 L21.0 90 M30.0 76.0 L31.0 90" stroke-width="3.2"/><path d="M19.0 60.0 l-8 -10 M33.0 60.0 l8 -10" stroke-width="3"/><path d="M18.0 78.0 L20.0 57.0 Q26 54.0 32.0 57.0 L34.0 78.0 Z" fill="#e0359a"/><circle cx="26" cy="48.0" r="7.5" fill="#f6c9a0"/><path d="M18.5 47.0 Q26 35.0 33.5 47.0 Q26 43.0 18.5 47.0 Z" fill="#5b3a1e"/></g></symbol><symbol id="p-feeder" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e8f2ff"/><path d="M0 84 Q50 78 100 84 V100 H0Z" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><rect x="70" y="0" width="12" height="88" fill="#8d5a2b"/><path d="M70 30 L44 22" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/><path d="M50 23 V32" /><path d="M36 32 L50 26 L64 32Z" fill="#d9472b"/><rect x="38" y="32" width="24" height="16" fill="#f3d9a4"/><path d="M38 48 H62" stroke-width="3"/><circle cx="46" cy="44" r="1.5" fill="#2b2b2b"/><circle cx="52" cy="45" r="1.5" fill="#2b2b2b"/></g><g stroke="#2b2b2b" stroke-width="2"><ellipse cx="62" cy="58" rx="7" ry="5.5" fill="#ffd23f"/><circle cx="57" cy="53" r="4" fill="#26345e"/><path d="M53 53 l-3 1 l3 1z" fill="#2b2b2b"/><path d="M68 58 l6 2 l-6 2z" fill="#26345e"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24.0 76.0 L23.0 90 M32.0 76.0 L33.0 90" stroke-width="3.2"/><path d="M21.0 60.0 l-8 -10 M35.0 60.0 l8 -10" stroke-width="3"/><path d="M20.0 78.0 L22.0 57.0 Q28 54.0 34.0 57.0 L36.0 78.0 Z" fill="#7c4dff"/><circle cx="28" cy="48.0" r="7.5" fill="#f6c9a0"/><path d="M20.5 47.0 Q28 35.0 35.5 47.0 Q28 43.0 20.5 47.0 Z" fill="#c8892f"/></g></symbol><symbol id="p-trash" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff1ff"/><path d="M0 60 Q50 54 100 60 V100 H0Z" fill="#5fb4ea" stroke="#2b2b2b" stroke-width="1.5"/><path d="M0 60 Q30 54 54 58 L40 100 H0Z" fill="#a5d66f" stroke="#2b2b2b" stroke-width="1.5"/><path d="M60 74 q8 -4 16 0 M70 88 q8 -4 16 0" stroke="#1e6fae" stroke-width="2" fill="none"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><path d="M66 50 l10 -4 l2 6 l-10 4z" fill="#8bd3a3"/><rect x="74" y="66" width="7" height="14" rx="2" fill="#9fe0c5" transform="rotate(30 77 73)"/><path d="M54 74 h10 l-2 8 h-6z" fill="#cfd8dc"/><path d="M50 40 q6 -6 12 0" fill="none" stroke-dasharray="3 3"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.0 78.0 L21.0 92 M30.0 78.0 L31.0 92" stroke-width="3.2"/><path d="M19.0 62.0 l-5 12 M33.0 62.0 l14 -4" stroke-width="3"/><path d="M18.0 80.0 L20.0 59.0 Q26 56.0 32.0 59.0 L34.0 80.0 Z" fill="#3d8bff"/><circle cx="26" cy="50.0" r="7.5" fill="#f6c9a0"/><path d="M18.5 49.0 Q26 37.0 33.5 49.0 Q26 45.0 18.5 49.0 Z" fill="#5b3a1e"/></g></symbol><symbol id="p-fire" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff1ff"/><path d="M0 84 Q50 78 100 84 V100 H0Z" fill="#a5d66f" stroke="#2b2b2b" stroke-width="1.5"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><rect x="11.375" y="64.5" width="5.25" height="19.5" fill="#8d5a2b"/><circle cx="14" cy="55.5" r="12.75" fill="#3f9a45"/><circle cx="5.75" cy="63.0" r="7.5" fill="#3f9a45"/><circle cx="22.25" cy="63.0" r="7.5" fill="#3f9a45"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><rect x="32.075" y="67.7" width="3.8500000000000005" height="14.3" fill="#8d5a2b"/><circle cx="34" cy="61.099999999999994" r="9.350000000000001" fill="#3f9a45"/><circle cx="27.95" cy="66.6" r="5.5" fill="#3f9a45"/><circle cx="40.05" cy="66.6" r="5.5" fill="#3f9a45"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linejoin="round"><path d="M40 88 L62 80 M40 80 L62 88" stroke="#7a4b23" stroke-width="4" stroke-linecap="round"/><path d="M51 82 C39 76 41 60 49 52 C49 62 55 62 55 54 C63 62 63 76 51 82Z" fill="#ff7a1a"/><path d="M51 81 C45 76 47 68 51 64 C53 70 57 72 51 81Z" fill="#ffd23f"/></g><path d="M50 46 q-4 -8 2 -14 q6 -6 0 -14" stroke="#9aa5ad" stroke-width="2.5" fill="none" stroke-linecap="round"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M75.52 79.32 L74.9 88 M80.48 79.32 L81.1 88" stroke-width="3.2"/><path d="M73.66 69.4 l-5 12 M82.34 69.4 l5 12" stroke-width="3"/><path d="M73.04 80.56 L74.28 67.53999999999999 Q78 65.68 81.72 67.53999999999999 L82.96 80.56 Z" fill="#2e9d3a"/><circle cx="78" cy="61.96" r="4.65" fill="#f6c9a0"/><path d="M73.35 61.34 Q78 53.9 82.65 61.34 Q78 58.86 73.35 61.34 Z" fill="#5b3a1e"/></g><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M89.68 79.88 L89.1 88 M94.32 79.88 L94.9 88" stroke-width="3.2"/><path d="M87.94 70.6 l-5 12 M96.06 70.6 l5 12" stroke-width="3"/><path d="M87.36 81.04 L88.52 68.86 Q92 67.12 95.48 68.86 L96.64 81.04 Z" fill="#e0359a"/><circle cx="92" cy="63.64" r="4.35" fill="#f6c9a0"/><path d="M87.65 63.06 Q92 56.1 96.35 63.06 Q92 60.74 87.65 63.06 Z" fill="#2b1d10"/></g><path d="M70 36 h16 m-5 -5 l5 5 l-5 5" stroke="#2b2b2b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="p-flowers" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff1ff"/><path d="M0 84 Q50 78 100 84 V100 H0Z" fill="#a5d66f" stroke="#2b2b2b" stroke-width="1.5"/><g stroke="#2b2b2b" stroke-width="1.6"><path d="M60 86 V80" stroke="#2e7d32" stroke-width="2"/><circle cx="60" cy="74" r="4" fill="#fff"/><circle cx="60" cy="74" r="1.5" fill="#ffd23f"/></g><g stroke="#2b2b2b" stroke-width="1.6"><path d="M72 86 V78" stroke="#2e7d32" stroke-width="2"/><circle cx="72" cy="72" r="4" fill="#fff"/><circle cx="72" cy="72" r="1.5" fill="#ffd23f"/></g><g stroke="#2b2b2b" stroke-width="1.6"><path d="M84 86 V82" stroke="#2e7d32" stroke-width="2"/><circle cx="84" cy="76" r="4" fill="#fff"/><circle cx="84" cy="76" r="1.5" fill="#ffd23f"/></g><g stroke="#2b2b2b" stroke-width="1.6"><path d="M92 86 V76" stroke="#2e7d32" stroke-width="2"/><circle cx="92" cy="70" r="4" fill="#fff"/><circle cx="92" cy="70" r="1.5" fill="#ffd23f"/></g><path d="M58 84 l3 -3 l3 3 M70 85 l3 -3 l3 3 M80 86 l3 -3" stroke="#2e7d32" stroke-width="2" fill="none"/><g stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M28.0 78.0 L27.0 92 M36.0 78.0 L37.0 92" stroke-width="3.2"/><path d="M25.0 62.0 l10 6 M39.0 62.0 l12 2" stroke-width="3"/><path d="M24.0 80.0 L26.0 59.0 Q32 56.0 38.0 59.0 L40.0 80.0 Z" fill="#ff8a3d"/><circle cx="32" cy="50.0" r="7.5" fill="#f6c9a0"/><path d="M24.5 49.0 Q32 37.0 39.5 49.0 Q32 45.0 24.5 49.0 Z" fill="#5b3a1e"/></g><g stroke="#2b2b2b" stroke-width="1.6"><path d="M42 62 L34 38" stroke="#2e7d32" stroke-width="2"/><circle cx="34" cy="38" r="4.2" fill="#fff"/><path d="M42 62 L40 34" stroke="#2e7d32" stroke-width="2"/><circle cx="40" cy="34" r="4.2" fill="#c79bf2"/><path d="M42 62 L46 38" stroke="#2e7d32" stroke-width="2"/><circle cx="46" cy="38" r="4.2" fill="#fff"/><path d="M42 62 L50 44" stroke="#2e7d32" stroke-width="2"/><circle cx="50" cy="44" r="4.2" fill="#ffd23f"/><path d="M42 62 L30 44" stroke="#2e7d32" stroke-width="2"/><circle cx="30" cy="44" r="4.2" fill="#c79bf2"/><path d="M42 62 L42 42" stroke="#2e7d32" stroke-width="2"/><circle cx="42" cy="42" r="4.2" fill="#fff"/><path d="M42 62 L37 48" stroke="#2e7d32" stroke-width="2"/><circle cx="37" cy="48" r="4.2" fill="#ffd23f"/></g></symbol><symbol id="p-globe" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round">
+<path d="M50 88 V96 M34 96 H66" stroke-width="4" stroke-linecap="round"/>
+<path d="M14 48 A36 36 0 0 0 86 48" fill="none" stroke="#b08353" stroke-width="4"/>
+<circle cx="50" cy="48" r="32" fill="#5fb4ea"/>
+<path d="M30 28 C38 24 44 30 40 36 C36 42 42 46 38 54 C32 56 26 48 24 40 C24 34 26 30 30 28Z M54 22 C64 20 74 26 76 36 C70 38 66 34 62 38 C58 42 64 48 60 54 C54 52 52 44 50 38 C48 30 50 24 54 22Z M48 64 C56 62 62 68 60 76 C54 78 48 74 48 64Z" fill="#6cc04a"/></g></symbol><symbol id="p-leaf" viewBox="0 0 100 100"><g stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M14 86 C10 46 42 14 88 12 C90 58 58 90 14 86Z" fill="#6cc04a"/>
+<path d="M14 86 C34 64 54 44 80 22 M34 66 L32 48 M46 54 L62 56 M50 50 L48 34 M60 42 L74 44" fill="none" stroke="#2e7d32"/></g></symbol></defs></svg>
+<div class="app">
+<header class="top">
+ <div class="brand"><svg class="pic" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-globe"/></svg><span>Окружающий мир</span></div>
+ <nav class="steps" aria-label="Навигация по заданиям"><button class="step" data-go="0" aria-label="Титульный экран">★</button><button class="step" data-go="1" style="--c:#ff7a1a" aria-label="Задание 1: Разминка-анаграммы">1</button><button class="step" data-go="2" style="--c:#a0612a" aria-label="Задание 2: Чей домик?">2</button><button class="step" data-go="3" style="--c:#7c4dff" aria-label="Задание 3: Выбери ответ">3</button><button class="step" data-go="4" style="--c:#e0359a" aria-label="Задание 4: Ребусы">4</button><button class="step" data-go="5" style="--c:#1e88e5" aria-label="Задание 5: Кроссворд">5</button><button class="step" data-go="6" style="--c:#00a3b8" aria-label="Задание 6: Четвёртый лишний">6</button><button class="step" data-go="7" style="--c:#2e9d3a" aria-label="Задание 7: Береги природу!">7</button><button class="step" data-go="8" style="--c:#e08a00" aria-label="Задание 8: Блиц: верю — не верю">8</button><button class="step" data-go="9" aria-label="Итоги">🏁</button></nav>
+ <div class="tools"><span class="prog">Готово: <b id="doneCount">0</b> из 8</span>
+  <button class="tbtn" id="btnSound" aria-pressed="true" aria-label="Звук" title="Звук: вкл/выкл (M)">🔊</button>
+  <button class="tbtn" id="btnFull" aria-pressed="false" aria-label="Во весь экран" title="Во весь экран (F)">⛶</button>
+  <a class="tbtn" href="blanks.html" target="_blank" rel="noopener">📄<span class="lbl"> Бланки</span></a>
+  <button class="tbtn openTeacher">🎓<span class="lbl"> Для учителя</span></button></div>
+</header>
+<div class="pbar" id="progBar" role="progressbar" aria-label="Общий прогресс" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i id="progFill"></i></div>
+<main class="stage" id="stage">
+ <section class="screen" id="s-title" aria-label="Титульный экран">
+  <div class="hero"><div class="kicker">Игра для трёх команд · 4 класс</div>
+   <h1>Викторина <em>«Окружающий мир»</em></h1>
+   <p>Природные зоны, животные и растения, тело человека и охрана природы. Слушаем задание, решаем вместе и записываем ответы в бланк. Время — на экране!</p>
+   <div class="cta"><button class="big" id="btnStartQuiz">▶ Начать викторину</button>
+    <a class="tbtn" href="blanks.html" target="_blank" rel="noopener">📄 Бланки для печати</a>
+    <button class="tbtn openTeacher">🎓 Для учителя</button></div></div>
+  <div class="heroart"><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Глобус"><use href="#p-globe"/></svg><svg class="leaf1" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-leaf"/></svg><svg class="leaf2" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-leaf"/></svg></div>
+  <div class="plan" aria-label="План викторины"><div class="pl" style="--ac:#ff7a1a"><i>1</i><div>Разминка-анаграммы<small>3 мин · до 4 балла</small></div></div><div class="pl" style="--ac:#a0612a"><i>2</i><div>Чей домик?<small>4 мин · до 5 баллов</small></div></div><div class="pl" style="--ac:#7c4dff"><i>3</i><div>Выбери ответ<small>4 мин · до 4 балла</small></div></div><div class="pl" style="--ac:#e0359a"><i>4</i><div>Ребусы<small>6 мин · до 4 балла</small></div></div><div class="pl" style="--ac:#1e88e5"><i>5</i><div>Кроссворд<small>8 мин · до 6 баллов</small></div></div><div class="pl" style="--ac:#00a3b8"><i>6</i><div>Четвёртый лишний<small>4 мин · до 4 балла</small></div></div><div class="pl" style="--ac:#2e9d3a"><i>7</i><div>Береги природу!<small>6 мин · до 4 балла</small></div></div><div class="pl" style="--ac:#e08a00"><i>8</i><div>Блиц: верю — не верю<small>5 мин · до 6 баллов</small></div></div><div class="pl total">⏱ Всего 40 минут · до 37 баллов</div></div>
+ </section>
+ <div class="screen" id="s-task">
+  <div class="task-main"><section class="task" data-i="1" style="--ac:#ff7a1a" aria-label="Задание 1"><div class="thead"><div class="num" aria-hidden="true">1</div><div><h2>Задание 1. Разминка-анаграммы</h2><div class="sub">Переставьте буквы — получатся слова о природе и человеке.</div></div><span class="chip">✍️ Ответы — в бланке 1</span></div><div class="body"><div class="anagrid"><div class="card ana"><div class="n">1</div><div class="tiles" aria-label="Буквы: Н У Р Т А Д"><div class="tile">Н</div><div class="tile">У</div><div class="tile">Р</div><div class="tile">Т</div><div class="tile">А</div><div class="tile">Д</div></div><div class="arrow" aria-hidden="true">→</div><div class="slots" aria-label="Ответ из 6 букв"><div class="slot"><span>Т</span></div><div class="slot"><span>У</span></div><div class="slot"><span>Н</span></div><div class="slot"><span>Д</span></div><div class="slot"><span>Р</span></div><div class="slot"><span>А</span></div></div><div class="hint ans">природная зона Крайнего Севера</div></div><div class="card ana"><div class="n">2</div><div class="tiles" aria-label="Буквы: П Е С Ь Т"><div class="tile">П</div><div class="tile">Е</div><div class="tile">С</div><div class="tile">Ь</div><div class="tile">Т</div></div><div class="arrow" aria-hidden="true">→</div><div class="slots" aria-label="Ответ из 5 букв"><div class="slot"><span>С</span></div><div class="slot"><span>Т</span></div><div class="slot"><span>Е</span></div><div class="slot"><span>П</span></div><div class="slot"><span>Ь</span></div></div><div class="hint ans">безлесная равнина, покрытая травами</div></div><div class="card ana"><div class="n">3</div><div class="tiles" aria-label="Буквы: Я Н У П Т Ы С"><div class="tile">Я</div><div class="tile">Н</div><div class="tile">У</div><div class="tile">П</div><div class="tile">Т</div><div class="tile">Ы</div><div class="tile">С</div></div><div class="arrow" aria-hidden="true">→</div><div class="slots" aria-label="Ответ из 7 букв"><div class="slot"><span>П</span></div><div class="slot"><span>У</span></div><div class="slot"><span>С</span></div><div class="slot"><span>Т</span></div><div class="slot"><span>Ы</span></div><div class="slot"><span>Н</span></div><div class="slot"><span>Я</span></div></div><div class="hint ans">жаркая и очень сухая природная зона</div></div><div class="card ana"><div class="n">4</div><div class="tiles" aria-label="Буквы: Г И Л Ё К Е"><div class="tile">Г</div><div class="tile">И</div><div class="tile">Л</div><div class="tile">Ё</div><div class="tile">К</div><div class="tile">Е</div></div><div class="arrow" aria-hidden="true">→</div><div class="slots" aria-label="Ответ из 6 букв"><div class="slot"><span>Л</span></div><div class="slot"><span>Ё</span></div><div class="slot"><span>Г</span></div><div class="slot"><span>К</span></div><div class="slot"><span>И</span></div><div class="slot"><span>Е</span></div></div><div class="hint ans">органы дыхания человека</div></div></div></div></section><section class="task" data-i="2" style="--ac:#a0612a" aria-label="Задание 2"><div class="thead"><div class="num" aria-hidden="true">2</div><div><h2>Задание 2. Чей домик?</h2><div class="sub">Соедините линией животное и его домик.</div></div><span class="chip">✍️ Ответы — в бланке 2</span></div><div class="body"><div class="mwrap"><div class="mcol l"><div class="card mi" data-to="duplo"><span class="k">1</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Белка"><use href="#p-belka"/></svg><b>Белка</b><span class="ans ma">→ Д</span><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-to="hatka"><span class="k">2</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Бобр"><use href="#p-bobr"/></svg><b>Бобр</b><span class="ans ma">→ Г</span><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-to="berloga"><span class="k">3</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Медведь"><use href="#p-medved"/></svg><b>Медведь</b><span class="ans ma">→ А</span><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-to="nora"><span class="k">4</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Лиса"><use href="#p-lisa"/></svg><b>Лиса</b><span class="ans ma">→ Б</span><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-to="gnezdo"><span class="k">5</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Ласточка"><use href="#p-lastochka"/></svg><b>Ласточка</b><span class="ans ma">→ В</span><span class="dot" aria-hidden="true"></span></div></div><div class="mcol r"><div class="card mi" data-h="berloga"><span class="k">А</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Берлога"><use href="#p-berloga"/></svg><b>Берлога</b><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-h="nora"><span class="k">Б</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Нора"><use href="#p-nora"/></svg><b>Нора</b><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-h="gnezdo"><span class="k">В</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Гнездо"><use href="#p-gnezdo"/></svg><b>Гнездо</b><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-h="hatka"><span class="k">Г</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Хатка"><use href="#p-hatka"/></svg><b>Хатка</b><span class="dot" aria-hidden="true"></span></div><div class="card mi" data-h="duplo"><span class="k">Д</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Дупло"><use href="#p-duplo"/></svg><b>Дупло</b><span class="dot" aria-hidden="true"></span></div></div><svg class="mlines" aria-hidden="true"></svg></div></div></section><section class="task" data-i="3" style="--ac:#7c4dff" aria-label="Задание 3"><div class="thead"><div class="num" aria-hidden="true">3</div><div><h2>Задание 3. Выбери ответ</h2><div class="sub">Выберите один верный ответ и обведите букву в бланке.</div></div><span class="chip">✍️ Ответы — в бланке 3</span></div><div class="body"><div class="qgrid"><div class="card q"><div class="tag">Вопрос 1</div><h3>Какой орган перекачивает кровь по всему телу?</h3><div class="opts"><div class="opt"><b>а</b><span>Лёгкие</span></div><div class="opt ok"><b>б</b><span>Сердце</span></div><div class="opt"><b>в</b><span>Желудок</span></div><div class="opt"><b>г</b><span>Печень</span></div></div><div class="ans">✓ б) Сердце. Сердце — мышечный «насос»: сокращаясь, оно гонит кровь по сосудам.</div></div><div class="card q"><div class="tag">Вопрос 2</div><h3>Какой газ растения поглощают из воздуха для питания?</h3><div class="opts"><div class="opt"><b>а</b><span>Кислород</span></div><div class="opt ok"><b>б</b><span>Углекислый газ</span></div><div class="opt"><b>в</b><span>Азот</span></div><div class="opt"><b>г</b><span>Водород</span></div></div><div class="ans">✓ б) Углекислый газ. На свету листья поглощают углекислый газ, образуют питательные вещества и выделяют кислород.</div></div><div class="card q"><div class="tag">Вопрос 3</div><h3>Из какого полезного ископаемого делают стекло?</h3><div class="opts"><div class="opt"><b>а</b><span>Из глины</span></div><div class="opt ok"><b>б</b><span>Из песка</span></div><div class="opt"><b>в</b><span>Из гранита</span></div><div class="opt"><b>г</b><span>Из торфа</span></div></div><div class="ans">✓ б) Из песка. Стекло получают, расплавляя кварцевый песок с добавками при очень высокой температуре.</div></div><div class="card q"><div class="tag">Вопрос 4</div><h3>Какая звезда ближе всего к Земле?</h3><div class="opts"><div class="opt"><b>а</b><span>Полярная звезда</span></div><div class="opt ok"><b>б</b><span>Солнце</span></div><div class="opt"><b>в</b><span>Сириус</span></div></div><div class="ans">✓ б) Солнце. Солнце — звезда, и она ближайшая к Земле. Остальные звёзды гораздо дальше.</div></div></div></div></section><section class="task" data-i="4" style="--ac:#e0359a" aria-label="Задание 4"><div class="thead"><div class="num" aria-hidden="true">4</div><div><h2>Задание 4. Ребусы</h2><div class="sub">Разгадайте ребусы. Это слова о природе и человеке.</div></div><span class="chip">✍️ Ответы — в бланке 4</span></div><div class="body"><div class="rgrid"><div class="card rcard"><div class="n">1</div><div class="rebus"><div class="rp"><div class="row"><span class="num3" aria-label="цифра 3">3</span></div><span class="sub">Т = П</span></div><span class="plus">+</span><div class="rp"><div class="row"><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-roza"/></svg></div><span class="sub">З = Д</span></div></div><div class="ans"><big>ПРИРОДА</big>цифра 3 — ТРИ, Т заменить на П → ПРИ + РОЗА, З заменить на Д → РОДА</div></div><div class="card rcard"><div class="n">2</div><div class="rebus"><div class="rp"><div class="row"><span class="cm">,</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-koza"/></svg><span class="cm">,</span></div></div><span class="plus">+</span><div class="rp"><div class="row"><span class="cm">,</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-pero"/></svg></div></div></div><div class="ans"><big>ОЗЕРО</big>КОЗА, убрать первую букву, убрать последнюю букву → ОЗ + ПЕРО, убрать первую букву → ЕРО</div></div><div class="card rcard many"><div class="n">3</div><div class="rebus"><div class="rp"><div class="row"><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-zamok"/></svg><span class="cm">,,,</span></div></div><span class="plus">+</span><div class="rp"><span class="letters">ПО</span></div><span class="plus">+</span><div class="rp"><div class="row"><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-vedro"/></svg><span class="cm">,,</span></div></div><span class="plus">+</span><div class="rp"><div class="row"><span class="cm">,,,</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-chaynik"/></svg></div></div></div><div class="ans"><big>ЗАПОВЕДНИК</big>ЗАМОК, убрать 3 последние буквы → ЗА + буквы ПО + ВЕДРО, убрать 2 последние буквы → ВЕД + ЧАЙНИК, убрать 3 первые буквы → НИК</div></div><div class="card rcard"><div class="n">4</div><div class="rebus"><div class="rp"><div class="row"><span class="cm">,</span><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-pchela"/></svg></div><span class="sub">А = О</span></div><span class="plus">+</span><div class="rp"><span class="x" aria-label="зачёркнутая буква Т">Т</span><div class="row"><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="картинка"><use href="#p-vetka"/></svg><span class="cm">,</span></div></div></div><div class="ans"><big>ЧЕЛОВЕК</big>ПЧЕЛА, А заменить на О, убрать первую букву → ЧЕЛО + ВЕТКА, без буквы Т, убрать последнюю букву → ВЕК</div></div></div><div class="rrules">Запятая слева — убрать первую букву, справа — последнюю · «Т = П» — заменить букву · зачёркнутую букву убрать · «+» — склеить части</div></div></section><section class="task" data-i="5" style="--ac:#1e88e5" aria-label="Задание 5"><div class="thead"><div class="num" aria-hidden="true">5</div><div><h2>Задание 5. Кроссворд</h2></div><span class="chip">✍️ Ответы — в бланке 5</span></div><div class="body"><div class="cwrap"><div class="card cwbox"><svg class="cw " viewBox="0 0 404 324" role="img" aria-label="Сетка кроссворда"><rect class="cw-cell" x="122" y="2" width="40" height="40"/><text class="cw-n" x="125" y="14">1</text><text class="cw-l" x="142.0" y="31.0">Ж</text><rect class="cw-cell" x="202" y="2" width="40" height="40"/><text class="cw-n" x="205" y="14">2</text><text class="cw-l" x="222.0" y="31.0">Г</text><rect class="cw-cell" x="2" y="42" width="40" height="40"/><text class="cw-n" x="5" y="54">3</text><text class="cw-l" x="22.0" y="71.0">С</text><rect class="cw-cell" x="122" y="42" width="40" height="40"/><text class="cw-l" x="142.0" y="71.0">Е</text><rect class="cw-cell" x="202" y="42" width="40" height="40"/><text class="cw-l" x="222.0" y="71.0">О</text><rect class="cw-cell" x="2" y="82" width="40" height="40"/><text class="cw-n" x="5" y="94">4</text><text class="cw-l" x="22.0" y="111.0">К</text><rect class="cw-cell" x="42" y="82" width="40" height="40"/><text class="cw-l" x="62.0" y="111.0">И</text><rect class="cw-cell" x="82" y="82" width="40" height="40"/><text class="cw-l" x="102.0" y="111.0">С</text><rect class="cw-cell" x="122" y="82" width="40" height="40"/><text class="cw-l" x="142.0" y="111.0">Л</text><rect class="cw-cell" x="162" y="82" width="40" height="40"/><text class="cw-l" x="182.0" y="111.0">О</text><rect class="cw-cell" x="202" y="82" width="40" height="40"/><text class="cw-l" x="222.0" y="111.0">Р</text><rect class="cw-cell" x="242" y="82" width="40" height="40"/><text class="cw-l" x="262.0" y="111.0">О</text><rect class="cw-cell" x="282" y="82" width="40" height="40"/><text class="cw-l" x="302.0" y="111.0">Д</text><rect class="cw-cell" x="2" y="122" width="40" height="40"/><text class="cw-l" x="22.0" y="151.0">Е</text><rect class="cw-cell" x="122" y="122" width="40" height="40"/><text class="cw-l" x="142.0" y="151.0">У</text><rect class="cw-cell" x="202" y="122" width="40" height="40"/><text class="cw-l" x="222.0" y="151.0">И</text><rect class="cw-cell" x="362" y="122" width="40" height="40"/><text class="cw-n" x="365" y="134">5</text><text class="cw-l" x="382.0" y="151.0">П</text><rect class="cw-cell" x="2" y="162" width="40" height="40"/><text class="cw-l" x="22.0" y="191.0">Л</text><rect class="cw-cell" x="122" y="162" width="40" height="40"/><text class="cw-l" x="142.0" y="191.0">Д</text><rect class="cw-cell" x="202" y="162" width="40" height="40"/><text class="cw-l" x="222.0" y="191.0">З</text><rect class="cw-cell" x="362" y="162" width="40" height="40"/><text class="cw-l" x="382.0" y="191.0">О</text><rect class="cw-cell" x="2" y="202" width="40" height="40"/><text class="cw-l" x="22.0" y="231.0">Е</text><rect class="cw-cell" x="122" y="202" width="40" height="40"/><text class="cw-l" x="142.0" y="231.0">О</text><rect class="cw-cell" x="202" y="202" width="40" height="40"/><text class="cw-l" x="222.0" y="231.0">О</text><rect class="cw-cell" x="362" y="202" width="40" height="40"/><text class="cw-l" x="382.0" y="231.0">Ч</text><rect class="cw-cell" x="2" y="242" width="40" height="40"/><text class="cw-l" x="22.0" y="271.0">Т</text><rect class="cw-cell" x="122" y="242" width="40" height="40"/><text class="cw-l" x="142.0" y="271.0">К</text><rect class="cw-cell" x="202" y="242" width="40" height="40"/><text class="cw-l" x="222.0" y="271.0">Н</text><rect class="cw-cell" x="362" y="242" width="40" height="40"/><text class="cw-l" x="382.0" y="271.0">В</text><rect class="cw-cell" x="202" y="282" width="40" height="40"/><text class="cw-n" x="205" y="294">6</text><text class="cw-l" x="222.0" y="311.0">Т</text><rect class="cw-cell" x="242" y="282" width="40" height="40"/><text class="cw-l" x="262.0" y="311.0">А</text><rect class="cw-cell" x="282" y="282" width="40" height="40"/><text class="cw-l" x="302.0" y="311.0">Й</text><rect class="cw-cell" x="322" y="282" width="40" height="40"/><text class="cw-l" x="342.0" y="311.0">Г</text><rect class="cw-cell" x="362" y="282" width="40" height="40"/><text class="cw-l" x="382.0" y="311.0">А</text></svg></div><div class="card clues"><div><h3>По горизонтали</h3><ol><li><b>4</b><div>Газ, нужный для дыхания; растения выделяют его на свету. <i>(8 букв)</i><span class="w">КИСЛОРОД</span></div></li><li><b>6</b><div>Природная зона хвойных лесов: ели, сосны, пихты. <i>(5 букв)</i><span class="w">ТАЙГА</span></div></li></ol></div><div><h3>По вертикали</h3><ol><li><b>1</b><div>Орган пищеварения, похожий на мешок. <i>(7 букв)</i><span class="w">ЖЕЛУДОК</span></div></li><li><b>2</b><div>Линия, где небо как будто сходится с землёй. <i>(8 букв)</i><span class="w">ГОРИЗОНТ</span></div></li><li><b>3</b><div>Опора тела: все кости человека вместе. <i>(6 букв)</i><span class="w">СКЕЛЕТ</span></div></li><li><b>5</b><div>Верхний плодородный слой земли. <i>(5 букв)</i><span class="w">ПОЧВА</span></div></li></ol></div></div></div></div></section><section class="task" data-i="6" style="--ac:#00a3b8" aria-label="Задание 6"><div class="thead"><div class="num" aria-hidden="true">6</div><div><h2>Задание 6. Четвёртый лишний</h2><div class="sub">В каждом ряду найдите лишнее слово и зачеркните его. Объясните почему.</div></div><span class="chip">✍️ Ответы — в бланке 6</span></div><div class="body"><div class="oddlist"><div class="card oddrow"><div class="n">1</div><span class="ow">Нефть</span><span class="ow">Уголь</span><span class="ow">Природный газ</span><span class="ow odd">Гранит</span><div class="ans">✗ Лишнее — гранит: нефть, уголь и природный газ — горючие полезные ископаемые (топливо); гранит не горит, это строительный камень.</div></div><div class="card oddrow"><div class="n">2</div><span class="ow">Ель</span><span class="ow">Сосна</span><span class="ow odd">Берёза</span><span class="ow">Пихта</span><div class="ans">✗ Лишнее — берёза: ель, сосна и пихта — хвойные деревья, берёза — лиственное.</div></div><div class="card oddrow"><div class="n">3</div><span class="ow">Глаз</span><span class="ow">Ухо</span><span class="ow odd">Сердце</span><span class="ow">Нос</span><div class="ans">✗ Лишнее — сердце: глаз, ухо и нос — органы чувств, сердце — орган кровообращения.</div></div><div class="card oddrow"><div class="n">4</div><span class="ow">Волга</span><span class="ow odd">Байкал</span><span class="ow">Обь</span><span class="ow">Енисей</span><div class="ans">✗ Лишнее — Байкал: Волга, Обь и Енисей — реки, Байкал — озеро.</div></div></div></div></section><section class="task" data-i="7" style="--ac:#2e9d3a" aria-label="Задание 7"><div class="thead"><div class="num" aria-hidden="true">7</div><div><h2>Задание 7. Береги природу!</h2><div class="sub">Поставьте «+», если поступок полезный, и «−», если он вредит природе.</div></div><span class="chip">✍️ Ответы — в бланке 7</span></div><div class="body"><div class="ecogrid"><div class="card eco good"><div class="n">1</div><div class="mark" aria-label="знак"><span>+</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Ребята сажают молодое деревце"><use href="#p-plant"/></svg><p>Ребята сажают молодое деревце</p><div class="ans">Полезно: новые деревья очищают воздух и дают дом птицам</div></div><div class="card eco bad"><div class="n">2</div><div class="mark" aria-label="знак"><span>−</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Мальчик ломает ветки дерева"><use href="#p-branch"/></svg><p>Мальчик ломает ветки дерева</p><div class="ans">Вредно: дерево болеет, через раны проникают вредители</div></div><div class="card eco good"><div class="n">3</div><div class="mark" aria-label="знак"><span>+</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Девочка вешает кормушку для птиц"><use href="#p-feeder"/></svg><p>Девочка вешает кормушку для птиц</p><div class="ans">Полезно: зимой птицам трудно найти корм</div></div><div class="card eco bad"><div class="n">4</div><div class="mark" aria-label="знак"><span>−</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Мусор бросают в реку"><use href="#p-trash"/></svg><p>Мусор бросают в реку</p><div class="ans">Вредно: мусор загрязняет воду, гибнут рыбы и другие животные</div></div><div class="card eco bad"><div class="n">5</div><div class="mark" aria-label="знак"><span>−</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Туристы ушли и оставили костёр гореть"><use href="#p-fire"/></svg><p>Туристы ушли и оставили костёр гореть</p><div class="ans">Вредно: от непотушенного костра начинается лесной пожар</div></div><div class="card eco bad"><div class="n">6</div><div class="mark" aria-label="знак"><span>−</span></div><svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Рвут охапки лесных цветов"><use href="#p-flowers"/></svg><p>Рвут охапки лесных цветов</p><div class="ans">Вредно: редкие растения исчезают; многие из них охраняются (Красная книга)</div></div></div></div></section><section class="task" data-i="8" style="--ac:#e08a00" aria-label="Задание 8"><div class="thead"><div class="num" aria-hidden="true">8</div><div><h2>Задание 8. Блиц: верю — не верю</h2><div class="sub">Учитель читает утверждение — команды обводят «ВЕРЮ» или «НЕ ВЕРЮ».</div></div><span class="chip">✍️ Ответы — в бланке 8</span></div><div class="body"><div class="blitz"><div class="card bl"><div class="n">1</div><p>Кит — это рыба.</p><div class="yn"><span class="">ВЕРЮ</span><span class="ok">НЕ ВЕРЮ</span></div><div class="ans">Не верю: Кит — млекопитающее: дышит лёгкими, кормит детёнышей молоком.</div></div><div class="card bl"><div class="n">2</div><p>Сердце работает всю жизнь, не останавливаясь.</p><div class="yn"><span class="ok">ВЕРЮ</span><span class="">НЕ ВЕРЮ</span></div><div class="ans">Верю: Сердце сокращается без остановки, отдыхая лишь доли секунды между ударами.</div></div><div class="card bl"><div class="n">3</div><p>Летучая мышь — это птица.</p><div class="yn"><span class="">ВЕРЮ</span><span class="ok">НЕ ВЕРЮ</span></div><div class="ans">Не верю: Летучая мышь — зверь (млекопитающее), у неё нет перьев.</div></div><div class="card bl"><div class="n">4</div><p>Зелёные растения на свету выделяют кислород.</p><div class="yn"><span class="ok">ВЕРЮ</span><span class="">НЕ ВЕРЮ</span></div><div class="ans">Верю: Так растения обновляют воздух, которым мы дышим.</div></div><div class="card bl"><div class="n">5</div><p>Паук — это насекомое.</p><div class="yn"><span class="">ВЕРЮ</span><span class="ok">НЕ ВЕРЮ</span></div><div class="ans">Не верю: У паука 8 ног, а у насекомых 6. Паук относится к паукообразным.</div></div><div class="card bl"><div class="n">6</div><p>Вода при замерзании расширяется.</p><div class="yn"><span class="ok">ВЕРЮ</span><span class="">НЕ ВЕРЮ</span></div><div class="ans">Верю: Поэтому лёд плавает, а замёрзшая вода может разорвать бутылку или трубу.</div></div></div></div></section></div>
+  <aside class="side" aria-label="Таймер">
+   <div class="timer" id="timerBox" data-state="ok" data-run="0">
+    <div class="tlabel" id="tLabel">Таймер</div>
+    <div class="ringwrap"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="ring-bg" cx="110" cy="110" r="96"/><circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"/></svg>
+     <div class="digits"><div id="tTime" role="timer" aria-live="off">00:00</div></div></div>
+    <div class="tstatus" id="tStatus" aria-live="polite"></div>
+    <div class="banner" role="alert">⏰ Время вышло!<br>Ручки на стол</div>
+    <div class="tbtns"><button class="big start" id="btnStart">▶ Старт</button>
+     <button class="big sec" id="btnMinus" title="Убрать минуту">−1 мин</button><button class="big sec" id="btnReset" title="Вернуть время по плану">⟲ Сброс</button><button class="big sec" id="btnPlus" title="Добавить минуту">+1 мин</button></div>
+   </div>
+   <div class="card reveal" id="revealBox"><button class="big" id="btnReveal" aria-pressed="false">👀 Показать ответы</button><div class="pts" id="ptsHint"></div></div>
+   <div class="shortcuts">Клавиши: Пробел — старт/пауза · ← → — задания · A — ответы · F — весь экран · M — звук</div>
+  </aside>
+ </div>
+ <section class="screen" id="s-final" aria-label="Итоги">
+  <div class="fmain"><h2>🏁 Итоги викторины</h2>
+   <p style="margin:0;font-size:1.5rem;font-weight:700;color:var(--ink2)">Впишите баллы команд — сумма, оценка и победитель посчитаются автоматически.</p>
+   <div class="twrap"><table class="sc"><thead><tr><th>Задание</th><th>Макс.</th><th><input class="tn" type="text" value="Команда 1" aria-label="Название команды 1" maxlength="18"></th><th><input class="tn" type="text" value="Команда 2" aria-label="Название команды 2" maxlength="18"></th><th><input class="tn" type="text" value="Команда 3" aria-label="Название команды 3" maxlength="18"></th></tr></thead><tbody><tr><td>1. Разминка-анаграммы</td><td class="mx">4</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="0" aria-label="Команда 1, задание 1, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="1" aria-label="Команда 2, задание 1, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="2" aria-label="Команда 3, задание 1, баллы (максимум 4)"></td></tr><tr><td>2. Чей домик?</td><td class="mx">5</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="5" step="1" data-team="0" aria-label="Команда 1, задание 2, баллы (максимум 5)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="5" step="1" data-team="1" aria-label="Команда 2, задание 2, баллы (максимум 5)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="5" step="1" data-team="2" aria-label="Команда 3, задание 2, баллы (максимум 5)"></td></tr><tr><td>3. Выбери ответ</td><td class="mx">4</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="0" aria-label="Команда 1, задание 3, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="1" aria-label="Команда 2, задание 3, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="2" aria-label="Команда 3, задание 3, баллы (максимум 4)"></td></tr><tr><td>4. Ребусы</td><td class="mx">4</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="0" aria-label="Команда 1, задание 4, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="1" aria-label="Команда 2, задание 4, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="2" aria-label="Команда 3, задание 4, баллы (максимум 4)"></td></tr><tr><td>5. Кроссворд</td><td class="mx">6</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="0" aria-label="Команда 1, задание 5, баллы (максимум 6)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="1" aria-label="Команда 2, задание 5, баллы (максимум 6)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="2" aria-label="Команда 3, задание 5, баллы (максимум 6)"></td></tr><tr><td>6. Четвёртый лишний</td><td class="mx">4</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="0" aria-label="Команда 1, задание 6, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="1" aria-label="Команда 2, задание 6, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="2" aria-label="Команда 3, задание 6, баллы (максимум 4)"></td></tr><tr><td>7. Береги природу!</td><td class="mx">4</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="0" aria-label="Команда 1, задание 7, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="1" aria-label="Команда 2, задание 7, баллы (максимум 4)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="4" step="1" data-team="2" aria-label="Команда 3, задание 7, баллы (максимум 4)"></td></tr><tr><td>8. Блиц: верю — не верю</td><td class="mx">6</td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="0" aria-label="Команда 1, задание 8, баллы (максимум 6)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="1" aria-label="Команда 2, задание 8, баллы (максимум 6)"></td><td><input class="pt" type="number" inputmode="numeric" min="0" max="6" step="1" data-team="2" aria-label="Команда 3, задание 8, баллы (максимум 6)"></td></tr></tbody><tfoot><tr><td>Итого</td><td class="mx">37</td><td><span id="tot0">—</span> <span id="tr0" class="trophy" aria-hidden="true"></span></td><td><span id="tot1">—</span> <span id="tr1" class="trophy" aria-hidden="true"></span></td><td><span id="tot2">—</span> <span id="tr2" class="trophy" aria-hidden="true"></span></td></tr><tr><td>Оценка</td><td></td><td id="gr0" style="font-size:2.2rem">—</td><td id="gr1" style="font-size:2.2rem">—</td><td id="gr2" style="font-size:2.2rem">—</td></tr></tfoot></table></div></div>
+  <div class="fside"><div class="card scale"><h3>Шкала оценок</h3><table><tr><td>5</td><td>33–37 баллов</td></tr><tr><td>4</td><td>26–32 баллов</td></tr><tr><td>3</td><td>19–25 баллов</td></tr><tr><td>2</td><td>0–18 баллов</td></tr></table><p>Из 37 баллов. Шкала — предложение, её можно изменить.</p></div>
+   <div class="fbtns"><a class="big sec" href="blanks.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Бланки и ключ</a><button class="big sec" id="btnResetScores">🧹 Очистить баллы</button><button class="big sec" id="btnRestart">↺ Начать викторину заново</button></div></div>
+ </section>
+</main>
+<footer class="navbar"><button class="nav" id="navBack">← Назад</button><span class="navinfo" id="navInfo"></span><button class="nav next" id="navNext">Далее <span aria-hidden="true">→</span></button></footer>
+</div>
+<dialog id="teacher" aria-labelledby="tTitle"><div class="dlg"><button class="tbtn x" id="closeT">✕ Закрыть</button><h2 id="tTitle">🎓 Для учителя</h2>
+<h3>Как вести игру</h3><ol>
+<li>Класс делится на 3 команды. Раздайте бланки: каждое задание — на отдельном листе А4 (8 листов) и лист «Итоги».</li>
+<li>Переходите по заданиям стрелками или цифрами вверху. Время: 3 + 4 + 4 + 6 + 8 + 4 + 6 + 5 = 40 минут.</li>
+<li>Нажмите «Старт». В конце звучит сигнал и появляется «Время вышло! Ручки на стол» (звук можно выключить). «±1 мин» — добавить или убрать минуту, «Сброс» — вернуть время по плану, «Пауза» — остановить отсчёт.</li>
+<li>Соберите листы и нажмите «Показать ответы». На экране «Итоги» впишите баллы — сумма, оценка и победитель посчитаются сами.</li></ol>
+<p>При переходе на другое задание таймер останавливается и возвращается к времени по плану, ответы скрываются; отметка «выполнено» сохраняется.</p>
+<h3>Баллы (37)</h3><ul>
+<li>1. Анаграммы — 4 (по 1 за слово): НУРТАД → ТУНДРА, ПЕСЬТ → СТЕПЬ, ЯНУПТЫС → ПУСТЫНЯ, ГИЛЁКЕ → ЛЁГКИЕ.</li>
+<li>2. Чей домик? — 5 (по 1 за линию): 1) Белка — Д (дупло); 2) Бобр — Г (хатка); 3) Медведь — А (берлога); 4) Лиса — Б (нора); 5) Ласточка — В (гнездо).</li>
+<li>3. Выбери ответ — 4 (по 1 за вопрос): во всех вопросах ответ «б».</li>
+<li>4. Ребусы — 4: ПРИРОДА, ОЗЕРО, ЗАПОВЕДНИК, ЧЕЛОВЕК.</li>
+<li>5. Кроссворд — 6 (по 1 за слово).</li>
+<li>6. Четвёртый лишний — 4: гранит, берёза, сердце, Байкал.</li>
+<li>7. Береги природу! — 4. Вредных поступков 4: по 1 баллу за каждый верно отмеченный знаком «−». За каждый полезный поступок, ошибочно отмеченный «−», снимается 1 балл (итог не ниже 0). Максимум 4 балла.</li>
+<li>8. Верю — не верю — 6 (по 1 за ответ).</li></ul>
+<p>Шкала (предложение): 5 — 33–37, 4 — 26–32, 3 — 19–25, 2 — 0–18. Полный ключ с пояснениями — на странице «Бланки» (3 последних листа) и в файле ключа для печати.</p>
+</div></dialog>
+<script>
+(function(){
+"use strict";
+var CFG={"tasks": [{"n": 1, "min": 3, "pts": 4, "color": "#ff7a1a", "rule": null}, {"n": 2, "min": 4, "pts": 5, "color": "#a0612a", "rule": "По 1 баллу за каждую верную линию."}, {"n": 3, "min": 4, "pts": 4, "color": "#7c4dff", "rule": null}, {"n": 4, "min": 6, "pts": 4, "color": "#e0359a", "rule": "По 1 баллу за каждый разгаданный ребус."}, {"n": 5, "min": 8, "pts": 6, "color": "#1e88e5", "rule": "По 1 баллу за каждое верное слово."}, {"n": 6, "min": 4, "pts": 4, "color": "#00a3b8", "rule": "По 1 баллу за каждое верно найденное лишнее слово."}, {"n": 7, "min": 6, "pts": 4, "color": "#2e9d3a", "rule": "+1 за каждый верный «−»; −1 за «−» у полезного поступка."}, {"n": 8, "min": 5, "pts": 6, "color": "#e08a00", "rule": null}], "max": 37, "teams": 3, "scale": [{"g": "5", "min": 33, "max": 37}, {"g": "4", "min": 26, "max": 32}, {"g": "3", "min": 19, "max": 25}, {"g": "2", "min": 0, "max": 18}]};
+var TASKS=CFG.tasks, N=TASKS.length, MAXPTS=CFG.max, SCALE=CFG.scale;
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var speed=1; try{var sp=parseFloat(new URLSearchParams(location.search).get('speed')); if(sp>0&&sp<=600) speed=sp;}catch(e){}
+var soundOn=true, actx=null, beepCount=0, lastBeepAt=0;
+var screen=0; // 0 титул, 1..N задания, N+1 итоги
+var ts=TASKS.map(function(t){return {dur:t.min*60000,total:t.min*60000,rem:t.min*60000,status:'idle',revealed:false,done:false}});
+var TEAMS=CFG.teams;
+var tickId=null, lastTs=0;
+var circ=2*Math.PI*96; // r=96
+var ring=$('#ringFg'); ring.style.strokeDasharray=circ.toFixed(2);
+
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000-1e-6)); var m=Math.floor(s/60); s=s%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function cur(){return screen>=1&&screen<=N?ts[screen-1]:null}
+
+/* ---- звук (WebAudio), создаётся только после клика пользователя ---- */
+function ensureAudio(){ if(actx) return actx; try{var C=window.AudioContext||window.webkitAudioContext; if(C) actx=new C();}catch(e){} return actx; }
+function beepSeq(){
+  beepCount++; if(!soundOn) return;
+  var a=ensureAudio(); if(!a) return;
+  try{ if(a.state==='suspended') a.resume();
+    var t0=a.currentTime+0.02, f=[880,880,880,1320], st=[0,.35,.7,1.1], du=[.22,.22,.22,.7];
+    f.forEach(function(fr,i){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr;
+      g.gain.setValueAtTime(0.0001,t0+st[i]);g.gain.exponentialRampToValueAtTime(0.35,t0+st[i]+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+st[i]+du[i]);
+      o.connect(g);g.connect(a.destination);o.start(t0+st[i]);o.stop(t0+st[i]+du[i]+.05);});
+  }catch(e){}
+}
+
+/* ---- таймер ---- */
+function startTick(){ if(tickId) return; lastTs=performance.now(); tickId=setInterval(tick,100); }
+function stopTick(){ if(tickId){clearInterval(tickId);tickId=null;} }
+function tick(){
+  var c=cur(); if(!c||c.status!=='running'){stopTick();return;}
+  var now=performance.now(), dt=(now-lastTs)*speed; lastTs=now; c.rem-=dt;
+  if(c.rem<=0){ c.rem=0; c.status='finished'; c.done=true; stopTick(); render(); beepSeq(); return; }
+  renderTimer();
+}
+function startPause(){
+  var c=cur(); if(!c||c.status==='finished') return;
+  ensureAudio();
+  if(c.status==='running'){ c.status='paused'; stopTick(); }
+  else { c.status='running'; startTick(); }
+  render();
+}
+function resetTimer(){
+  var c=cur(); if(!c) return; stopTick();
+  c.rem=c.dur; c.total=c.dur; c.status='idle'; render();
+}
+function adjust(mins){
+  var c=cur(); if(!c) return;
+  var d=mins*60000;
+  if(mins<0 && c.rem<=60000) return;
+  if(mins>0 && c.rem+d>59*60000+59000) return;
+  var wasDone=(c.status==='finished'), wasIdle=(c.status==='idle');
+  c.rem+=d; c.total=Math.max(c.total+d, c.rem);
+  if(wasDone){ c.status='paused'; c.total=c.rem; }
+  if(wasIdle){ c.total=c.rem; }
+  render();
+}
+function toggleReveal(){
+  var c=cur(); if(!c) return;
+  c.revealed=!c.revealed; if(c.revealed){c.done=true; if(c.status==='running'){c.status='paused';stopTick();}}
+  render();
+}
+
+/* ---- навигация ---- */
+function leave(){ var c=cur(); if(!c) return; stopTick(); var t=TASKS[screen-1]; c.dur=t.min*60000; c.rem=c.dur; c.total=c.dur; c.status='idle'; c.revealed=false; }
+
+function go(n){
+  n=Math.max(0,Math.min(N+1,n)); if(n===screen) return;
+  leave(); screen=n; render();
+  var st=$('#stage'); if(st) window.scrollTo(0,0);
+}
+
+/* ---- отрисовка ---- */
+function render(){
+  var c=cur();
+  document.body.setAttribute('data-screen',screen===0?'title':(screen===N+1?'final':'task'));
+  $$('.task').forEach(function(el){var on=(+el.getAttribute('data-i')===screen); el.classList.toggle('on',on); el.classList.toggle('revealed',on&&c&&c.revealed); el.setAttribute('aria-hidden',on?'false':'true');});
+  $$('.step').forEach(function(b){var i=+b.getAttribute('data-go'); b.classList.toggle('on',i===screen); b.setAttribute('aria-current',i===screen?'step':'false');
+    b.classList.toggle('done',i>=1&&i<=N&&ts[i-1].done);});
+  var done=ts.filter(function(x){return x.done}).length;
+  $('#doneCount').textContent=done; $('#progFill').style.width=(100*done/N)+'%';
+  $('#progBar').setAttribute('aria-valuenow',done);
+  $('#navBack').disabled=(screen===0);
+  var nx=$('#navNext'); nx.disabled=(screen===N+1);
+  nx.firstChild.nodeValue=screen===0?'Начать ':(screen===N?'К итогам ':'Далее ');
+  $('#navInfo').textContent=screen===0?'Титульный экран':(screen===N+1?'Итоги и баллы':('Задание '+screen+' из '+N+' · '+TASKS[screen-1].min+' мин'));
+  if(c){ var t=TASKS[screen-1];
+    $('#tLabel').textContent='Задание '+t.n+' · таймер';
+    document.documentElement.style.setProperty('--ac',t.color); $('#timerBox').style.setProperty('--ac',t.color);
+    $('#ptsHint').innerHTML='За это задание — до <b>'+ptsText(t.pts)+'</b>.<br>'+(t.rule||'По 1 баллу за каждый верный ответ.');
+    var rb=$('#btnReveal'); rb.textContent=c.revealed?'🙈 Скрыть ответы':'👀 Показать ответы'; rb.setAttribute('aria-pressed',c.revealed?'true':'false');
+  $('#revealBox').classList.toggle('pulse',c.status==='finished'&&!c.revealed);
+    renderTimer();
+  } else document.documentElement.style.setProperty('--ac',screen===0?'#2e9d3a':'#1e88e5');
+  $('#btnSound').setAttribute('aria-pressed',soundOn?'true':'false'); $('#btnSound').textContent=soundOn?'🔊':'🔇'; $('#btnSound').setAttribute('title',soundOn?'Звук включён (M — выключить)':'Звук выключен (M — включить)');
+  if(screen===N+1) calcScores();
+  drawLines();
+}
+function ptsText(p){var m=p%10,h=p%100; return p+' '+((m===1&&h!==11)?'балл':((m>=2&&m<=4&&!(h>=12&&h<=14))?'балла':'баллов'));}
+function renderTimer(){
+  var c=cur(); if(!c) return;
+  var left=c.rem, st=c.status;
+  var state=st==='finished'?'done':((left<=30000&&left>0)?'warn':'ok');
+  var tb=$('#timerBox'); tb.setAttribute('data-state',state); tb.setAttribute('data-run',st==='running'?'1':'0'); tb.setAttribute('data-status',st);
+  $('#tTime').textContent=fmt(left);
+  var frac=c.total>0?Math.max(0,Math.min(1,left/c.total)):0; ring.style.strokeDashoffset=(circ*(1-frac)).toFixed(2);
+  var msg={idle:'Готовы? Нажмите «Старт»',running:state==='warn'?'Осталось меньше 30 секунд!':'Идёт время…',paused:'Пауза',finished:'Время вышло!'}[st];
+  if(st==='paused'&&state==='warn') msg='Пауза · меньше 30 секунд';
+  if(st==='idle'&&state==='warn') msg='Меньше 30 секунд';
+  $('#tStatus').textContent=msg;
+  var b=$('#btnStart'); b.classList.toggle('pause',st==='running'); b.disabled=(st==='finished');
+  b.innerHTML=st==='running'?'⏸ Пауза':(st==='paused'?'▶ Продолжить':'▶ Старт');
+  $('#btnMinus').disabled=(left<=60000); $('#btnPlus').disabled=(left+60000>59*60000+59000);
+  $('#btnReset').disabled=(st==='idle'&&c.rem===c.dur&&c.total===c.dur);
+}
+
+/* ---- линии «Чей домик?» ---- */
+function drawLines(){
+  $$('.mwrap').forEach(function(w){
+    var svg=$('.mlines',w); if(!svg) return;
+    var r=w.getBoundingClientRect(); if(!r.width) return;
+    svg.setAttribute('viewBox','0 0 '+r.width.toFixed(1)+' '+r.height.toFixed(1));
+    var out='';
+    $$('.mcol.l .mi',w).forEach(function(a){
+      var b=$('.mcol.r .mi[data-h="'+a.getAttribute('data-to')+'"]',w); if(!b) return;
+      var da=$('.dot',a).getBoundingClientRect(), db=$('.dot',b).getBoundingClientRect();
+      out+='<line x1="'+(da.left+da.width/2-r.left).toFixed(1)+'" y1="'+(da.top+da.height/2-r.top).toFixed(1)+'" x2="'+(db.left+db.width/2-r.left).toFixed(1)+'" y2="'+(db.top+db.height/2-r.top).toFixed(1)+'"/>';
+    });
+    svg.innerHTML=out;
+  });
+}
+window.addEventListener('resize',drawLines);
+/* ---- итоги ---- */
+function gradeOf(p){for(var i=0;i<SCALE.length;i++){if(p>=SCALE[i].min&&p<=SCALE[i].max) return SCALE[i].g;} return '—';}
+function calcScores(){
+  var best=-1,tot=[];
+  for(var k=0;k<TEAMS;k++){
+    var s=0,any=false;
+    $$('input.pt[data-team="'+k+'"]').forEach(function(inp){ if(inp.value!==''){any=true;var mx=+inp.max; var v=Math.max(0,Math.min(mx,Math.round(+inp.value||0))); if(+inp.value!==v) inp.value=v; s+=v;} });
+    tot.push(any?s:null); if(any&&s>best) best=s;
+    $('#tot'+k).textContent=any?s:'—';
+    $('#gr'+k).textContent=any?gradeOf(s):'—';
+    $('#tr'+k).textContent='';
+  }
+  if(best>0) tot.forEach(function(v,k){ if(v===best) $('#tr'+k).textContent='🏆'; });
+}
+function resetScores(){ $$('input.pt').forEach(function(i){i.value=''}); calcScores(); }
+var confirmT=null;
+function restartAll(){
+  var b=$('#btnRestart');
+  if(!confirmT){ b.textContent='Точно? Нажмите ещё раз'; confirmT=setTimeout(function(){confirmT=null;b.textContent='↺ Начать викторину заново';},3500); return; }
+  clearTimeout(confirmT); confirmT=null; b.textContent='↺ Начать викторину заново';
+  stopTick(); ts.forEach(function(x,i){x.dur=TASKS[i].min*60000;x.rem=x.dur;x.total=x.dur;x.status='idle';x.revealed=false;x.done=false;});
+  resetScores(); screen=0; render();
+}
+
+/* ---- полный экран ---- */
+function toggleFull(){
+  var d=document, el=d.documentElement;
+  try{
+    if(d.fullscreenElement){ var p=d.exitFullscreen(); if(p&&p.catch) p.catch(function(){}); }
+    else if(el.requestFullscreen){ var q=el.requestFullscreen(); if(q&&q.catch) q.catch(function(){}); }
+  }catch(e){}
+}
+function syncFull(){ var on=!!document.fullscreenElement; var b=$('#btnFull'); b.setAttribute('aria-pressed',on?'true':'false'); b.textContent=on?'🗗':'⛶'; }
+
+/* ---- события ---- */
+function click(sel,fn){ $(sel).addEventListener('click',function(e){ fn(e); if(e.detail>0 && e.currentTarget.blur && e.currentTarget.tagName==='BUTTON' && !e.currentTarget.closest('dialog')) e.currentTarget.blur(); }); }
+click('#btnStart',startPause); click('#btnReset',resetTimer);
+click('#btnMinus',function(){adjust(-1)}); click('#btnPlus',function(){adjust(1)});
+click('#btnReveal',toggleReveal);
+click('#navBack',function(){go(screen-1)}); click('#navNext',function(){go(screen+1)});
+click('#btnStartQuiz',function(){go(1)});
+$$('.step').forEach(function(b){b.addEventListener('click',function(){go(+b.getAttribute('data-go'));b.blur();});});
+click('#btnSound',function(){soundOn=!soundOn; render(); if(soundOn){ var a=ensureAudio(); if(a){try{var o=a.createOscillator(),g=a.createGain();g.gain.value=.15;o.frequency.value=660;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12);}catch(e){}}}});
+click('#btnFull',toggleFull); document.addEventListener('fullscreenchange',syncFull);
+if(!document.fullscreenEnabled){ $('#btnFull').style.display='none'; }
+var dlg=$('#teacher');
+function openT(){ if(dlg.showModal){dlg.showModal();} else dlg.setAttribute('open',''); }
+$$('.openTeacher').forEach(function(b){b.addEventListener('click',openT);});
+click('#closeT',function(){dlg.close();});
+dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
+click('#btnRestart',restartAll); click('#btnResetScores',resetScores);
+$$('input.pt').forEach(function(i){i.addEventListener('input',calcScores);i.addEventListener('change',calcScores);});
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var tg=e.target, tn=tg&&tg.tagName; if(tn==='INPUT'||tn==='TEXTAREA'||(dlg&&dlg.open)) return;
+  var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){go(screen+1);e.preventDefault();}
+  else if(k==='ArrowLeft'||k==='PageUp'){go(screen-1);e.preventDefault();}
+  else if((k===' ')&&tn!=='BUTTON'&&tn!=='A'){ if(screen===0) go(1); else startPause(); e.preventDefault(); }
+  else if(k==='r'||k==='R'||k==='к'||k==='К'){resetTimer();}
+  else if(k==='a'||k==='A'||k==='ф'||k==='Ф'){toggleReveal();}
+  else if(k==='f'||k==='F'||k==='а'||k==='А'){toggleFull();}
+  else if(k==='m'||k==='M'||k==='ь'||k==='Ь'){$('#btnSound').click();}
+  else if(k==='+'||k==='='){adjust(1);} else if(k==='-'){adjust(-1);}
+});
+/* ---- тестовый хук ---- */
+window.__quiz={
+  setSpeed:function(v){speed=v>0?v:1;}, getSpeed:function(){return speed;},
+  state:function(){var c=cur();return {lines:$$('.mlines line').length,screen:screen,status:c?c.status:null,rem:c?c.rem:null,total:c?c.total:null,revealed:c?c.revealed:null,done:ts.map(function(x){return x.done}),beeps:beepCount,soundOn:soundOn,text:c?$('#tTime').textContent:null,tick:!!tickId};},
+  go:go, beeps:function(){return beepCount}
+};
+render(); syncFull();
+})();
+</script></body></html>
